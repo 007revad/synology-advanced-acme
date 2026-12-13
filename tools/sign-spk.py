@@ -92,6 +92,7 @@ def sign(path, gnupghome, key, url):
         info = tarfile.TarInfo(SIGNATURE)
         info.size, info.mtime, info.mode = len(stamped), int(time.time()), 0o644
         out.addfile(info, io.BytesIO(stamped))
+    os.chmod(tmp, os.stat(path).st_mode & 0o777)
     os.replace(tmp, path)
 
 

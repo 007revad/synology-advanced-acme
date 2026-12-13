@@ -175,7 +175,9 @@ job_issue() {
   for d in "$@"; do args+=(-d "$d"); done
   [ -n "${AACME_CHALLENGE_ALIAS:-}" ] && args+=(--challenge-alias "$AACME_CHALLENGE_ALIAS")
   [ -n "${AACME_DNS_SLEEP:-}" ] && args+=(--dnssleep "$AACME_DNS_SLEEP")
-  [ "$force" = 1 ] && args+=(--force)
+  # acme.sh 3.1.8 and later refuse new ec-256 keys without --force (Let's
+  # Encrypt recommends ec-384); a deliberate choice of ec-256 is kept that way.
+  if [ "$force" = 1 ] || [ "$keylength" = ec-256 ]; then args+=(--force); fi
   case "$keylength" in ec-*) ecc=(--ecc) ;; esac
 
   meta="$(meta_file "$main")"

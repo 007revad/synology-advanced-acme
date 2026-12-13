@@ -44,7 +44,7 @@ The DSM certificate dialog is part of the operating system, under `/usr/syno`. A
 | Cron jobs | none, so the DSM Security Advisor raises no warning. Renewals run in the package service |
 | Data | `/var/packages/AdvancedACME/var`, survives DSM and package updates |
 | Certificate installation | official DSM Web API, the same path as acme.sh's `synology_dsm` hook |
-| acme.sh | the original, bundled as the official release 3.1.7 with one small adjustment (see below); newer releases can be installed optionally |
+| acme.sh | the original, bundled as the official release 3.1.8 with one small adjustment (see below); newer releases can be installed optionally |
 
 ## Installation
 
@@ -83,7 +83,7 @@ DSM 6 and DSM 7 each refuse the other's package, so the same contents ship as tw
 
 ## acme.sh updates
 
-The package ships the acme.sh release it was tested with (currently 3.1.7). Under *Settings > acme.sh version*, you can check for newer official releases, install one, or let the renewal service install new releases automatically, at the earliest 7 days after it first saw them. These versions are **experimental with Advanced ACME**, and the interface shows a warning while one is active.
+The package ships the acme.sh release it was tested with (currently 3.1.8). Under *Settings > acme.sh version*, you can check for newer official releases, install one, or let the renewal service install new releases automatically, at the earliest 7 days after it first saw them. These versions are **experimental with Advanced ACME**, and the interface shows a warning while one is active.
 
 - The update is downloaded from the official acme.sh releases on GitHub and installed in the data folder (`var/acme-sh`). The bundled copy is never modified.
 - **Signature check.** The package contains no checksums. The NAS verifies the release itself ([src/lib/acmeverify.py](src/lib/acmeverify.py)): the release tag must be signed with the SSH key of the acme.sh author ([src/share/acme.sh.signers](src/share/acme.sh.signers)), and the content of every file in the archive must match the commit that tag names. Nothing from the archive is executed before that, and on any difference nothing is installed. Releases without a signed tag (before 3.1.6) are refused.

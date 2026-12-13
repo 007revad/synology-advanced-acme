@@ -19,14 +19,14 @@
       server: "https://acme-v02.api.letsencrypt.org/directory",
       eab: "none",
       email: "optional",
-      keylength: "ec-256",
+      keylength: "ec-384",
       dns: "dns_ionos"
     },
     zerossl: {
       server: "https://acme.zerossl.com/v2/DV90",
       eab: "auto",
       email: "required",
-      keylength: "ec-256",
+      keylength: "ec-384",
       dns: "dns_ionos"
     },
     custom: {
@@ -38,7 +38,7 @@
     }
   };
 
-  const KEY_TYPES = ["ec-256", "ec-384", "2048", "3072", "4096"];
+  const KEY_TYPES = ["ec-384", "ec-256", "2048", "3072", "4096"];
   // DSM 6.2 cannot install ECDSA certificates: offer RSA only there.
   const rsaOnly = () => !!(state.status && state.status.platform && state.status.platform.ecc === false);
   const keyTypes = () => rsaOnly() ? KEY_TYPES.filter((k) => !k.startsWith("ec-")) : KEY_TYPES;
@@ -575,7 +575,8 @@
         el("dt", null, t("cert.validation")),
         el("dd", null, (cert.plugin || "–") + (cert.challenge_alias ? " · " + t("cert.alias", { alias: cert.challenge_alias }) : "") +
           (cert.dns_sleep ? " · " + t("cert.dns_sleep", { seconds: cert.dns_sleep }) : "")),
-        el("dt", null, t("cert.keytype")), el("dd", null, keyTypeLabel(cert.keylength))),
+        el("dt", null, t("cert.keytype")), el("dd", null, keyTypeLabel(cert.keylength),
+          cert.keylength_next ? el("div", { class: "sub" }, t("cert.key_moves", { key: keyTypeLabel(cert.keylength_next) })) : null)),
       renewDueNotice(cert),
       actions,
       result);
@@ -596,6 +597,10 @@
     if (!k) return "–";
     return k.startsWith("ec-") ? "ECDSA P-" + k.slice(3) : "RSA " + k;
   }
+
+  // Let's Encrypt no longer recommends P-256; acme.sh 3.1.8 and later need
+  // --force for it and move it to P-384 at renewal unless it was forced.
+  const keyOptionLabel = (k) => k === "ec-256" ? keyTypeLabel(k) + " – " + t("wiz.domains.keytype_not_recommended") : keyTypeLabel(k);
 
   async function runCertJob(jobId, box, steps, cert) {
     const res = await trackJob(jobId, box, { steps: steps });
@@ -1205,13 +1210,16 @@
       el("span", { class: "muted" }, " " + t("wiz.domains.add_cert_help")));
 
     if (!keyTypes().includes(d.keylength)) d.keylength = defaultKey(d.keylength);
-    const keySel = el("select", null, keyTypes().map((k) => el("option", { value: k }, keyTypeLabel(k))));
+    const keySel = el("select", null, keyTypes().map((k) => el("option", { value: k }, keyOptionLabel(k))));
     keySel.value = d.keylength;
-    keySel.addEventListener("change", () => { d.keylength = keySel.value; });
+    const keyNote = el("div");
+    const keyNoteUpdate = () => { keyNote.replaceChildren(d.keylength === "ec-256" ? notice("info", t("wiz.domains.keytype_ec256")) : ""); };
+    keySel.addEventListener("change", () => { d.keylength = keySel.value; keyNoteUpdate(); });
+    keyNoteUpdate();
     const force = el("input", { type: "checkbox", checked: d.force });
     force.addEventListener("change", () => { d.force = force.checked; });
     const adv = el("details", { class: "advanced" }, el("summary", null, t("common.advanced")),
-      field(t("wiz.domains.keytype"), keySel, rsaOnly() ? t("wiz.domains.keytype_rsa_only") : t("wiz.domains.keytype_help")),
+      field(t("wiz.domains.keytype"), keySel, rsaOnly() ? t("wiz.domains.keytype_rsa_only") : t("wiz.domains.keytype_help")), keyNote,
       el("label", { class: "check" }, force, t("wiz.domains.force")));
 
     const aliasBox = el("div");

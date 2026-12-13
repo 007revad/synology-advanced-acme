@@ -44,7 +44,7 @@ Der Zertifikatsdialog gehört zum Betriebssystem und liegt unter `/usr/syno`. Je
 | Cronjobs | keine, der Sicherheitsberater von DSM meldet also keine Warnung. Erneuert wird im Paketdienst |
 | Daten | `/var/packages/AdvancedACME/var`, übersteht DSM- und Paket-Updates |
 | Zertifikatsinstallation | offizielle DSM-WebAPI, derselbe Weg wie beim `synology_dsm`-Hook von acme.sh |
-| acme.sh | das Original, gebündelt als offizielles Release 3.1.7 mit einer kleinen Anpassung (siehe unten); neuere Releases lassen sich optional installieren |
+| acme.sh | das Original, gebündelt als offizielles Release 3.1.8 mit einer kleinen Anpassung (siehe unten); neuere Releases lassen sich optional installieren |
 
 ## Installation
 
@@ -83,7 +83,7 @@ DSM 6 und DSM 7 lehnen jeweils das Paket des anderen ab, deshalb gibt es denselb
 
 ## acme.sh-Updates
 
-Das Paket bringt das acme.sh-Release mit, mit dem es getestet wurde (derzeit 3.1.7). Unter *Einstellungen > acme.sh-Version* können Sie nach neueren offiziellen Releases suchen, eines installieren oder neue Releases automatisch vom Erneuerungsdienst installieren lassen, frühestens 7 Tage nachdem er sie zum ersten Mal gefunden hat. Diese Versionen sind **mit Advanced ACME experimentell**, solange eine aktiv ist, zeigt die Oberfläche einen Hinweis.
+Das Paket bringt das acme.sh-Release mit, mit dem es getestet wurde (derzeit 3.1.8). Unter *Einstellungen > acme.sh-Version* können Sie nach neueren offiziellen Releases suchen, eines installieren oder neue Releases automatisch vom Erneuerungsdienst installieren lassen, frühestens 7 Tage nachdem er sie zum ersten Mal gefunden hat. Diese Versionen sind **mit Advanced ACME experimentell**, solange eine aktiv ist, zeigt die Oberfläche einen Hinweis.
 
 - Das Update kommt aus den offiziellen acme.sh-Releases auf GitHub und wird im Datenordner installiert (`var/acme-sh`). Die mitgelieferte Kopie wird nie verändert.
 - **Signaturprüfung.** Das Paket enthält keine Prüfsummen. Das NAS prüft das Release selbst ([src/lib/acmeverify.py](src/lib/acmeverify.py)): Das Release-Tag muss mit dem SSH-Schlüssel des acme.sh-Autors signiert sein ([src/share/acme.sh.signers](src/share/acme.sh.signers)), und der Inhalt jeder Datei im Archiv muss zu dem Commit passen, den das Tag nennt. Vorher wird nichts aus dem Archiv ausgeführt, und bei jeder Abweichung wird nichts installiert. Releases ohne signiertes Tag (vor 3.1.6) werden abgelehnt.

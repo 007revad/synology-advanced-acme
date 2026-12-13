@@ -473,9 +473,28 @@ check "without python3 (DSM 6): no acme.sh updates offered, update refused" '[ "
 "$T/bin/advanced-acme" acme-revert >/dev/null
 
 echo "== ECDSA certificate"
-r="$(cgi action=issue server="$PEBBLE_DIR" plugin=dns_pebble keylength=ec-256 provider=custom domains=ecc.example.test)"
+curve() { openssl x509 -noout -text -in "$V/acme/$1/${1%_ecc}.cer" | grep -o 'NIST CURVE: P-[0-9]*' | sed 's/.* //'; }
+certkey() { jq -r ".certs[] | select(.id == \"$1\") | \"\(.keylength) \(.keylength_next)\"" <<<"$(cgi action=certs)"; }
+r="$(cgi action=issue server="$PEBBLE_DIR" plugin=dns_pebble keylength=ec-384 provider=custom domains=ecc.example.test)"
 j="$(wait_job "$(jq -r .job <<<"$r")")"
-check "ECDSA certificate issued and installed" '[ "$(jq -r .rc <<<"$j")" = 0 ]' "$(jq -r .log <<<"$j")"
+check "ECDSA P-384 certificate issued and installed" '[ "$(jq -r .rc <<<"$j")" = 0 ] && [ "$(curve ecc.example.test_ecc)" = P-384 ] && [ "$(certkey ecc.example.test_ecc)" = "ec-384 " ]' "$(jq -r .log <<<"$j" | tail -5)"
+# acme.sh 3.1.8 refuses new ec-256 keys without --force; a deliberate ec-256
+# is issued with it and stays ec-256 on renewal.
+r="$(cgi action=issue server="$PEBBLE_DIR" plugin=dns_pebble keylength=ec-256 provider=custom domains=p256.example.test)"
+j="$(wait_job "$(jq -r .job <<<"$r")")"
+check "ECDSA P-256 chosen on purpose: issued, kept for renewals" '[ "$(jq -r .rc <<<"$j")" = 0 ] && [ "$(curve p256.example.test_ecc)" = P-256 ] && [ "$(certkey p256.example.test_ecc)" = "ec-256 " ]' "$(jq -r .log <<<"$j" | tail -5)"
+r="$(cgi action=renew id=p256.example.test_ecc)"
+j="$(wait_job "$(jq -r .job <<<"$r")")"
+check "ECDSA P-256 chosen on purpose: renewal keeps P-256" '[ "$(jq -r .rc <<<"$j")" = 0 ] && [ "$(curve p256.example.test_ecc)" = P-256 ]' "$(jq -r .log <<<"$j" | tail -5)"
+# A P-256 certificate from an older acme.sh has no pin: the overview announces
+# the change, and the renewal moves it to a new P-384 key and installs it.
+sed -i '/^Le_KeepKeylength=/d' "$V/acme/p256.example.test_ecc/p256.example.test.conf"
+check "older P-256 certificate: overview announces the move to P-384" '[ "$(certkey p256.example.test_ecc)" = "ec-256 ec-384" ]' "$(certkey p256.example.test_ecc)"
+n="$(mock_state | jq '.imports | length')"
+r="$(cgi action=renew id=p256.example.test_ecc)"
+j="$(wait_job "$(jq -r .job <<<"$r")")"
+check "older P-256 certificate: renewal moves it to P-384 and installs it" '[ "$(jq -r .rc <<<"$j")" = 0 ] && [ "$(curve p256.example.test_ecc)" = P-384 ] && [ "$(certkey p256.example.test_ecc)" = "ec-384 " ] && [ "$(mock_state | jq ".imports | length")" -gt "$n" ] && [ "$(mock_state | jq -r ".imports[-1].desc")" = p256.example.test ]' "$(jq -r .log <<<"$j" | tail -8)"
+cgi action=remove id=p256.example.test_ecc >/dev/null
 r="$(cgi action=deploy id=ecc.example.test_ecc)"
 j="$(wait_job "$(jq -r .job <<<"$r")")"
 check "ECDSA certificate re-deploy by id" '[ "$(jq -r .rc <<<"$j")" = 0 ] && [ "$(mock_state | jq -r ".imports[-1].desc")" = ecc.example.test ]' "$(jq -r .log <<<"$j")"
@@ -488,7 +507,7 @@ cgi action=remove id=ecc.example.test_ecc >/dev/null
 echo "== RSA and ECDSA certificate of one domain"
 # Both share the meta file with the DSM certificate name: removing one must
 # keep the name of the other, which must never fall back to the default.
-for k in 2048 ec-256; do
+for k in 2048 ec-384; do
   r="$(cgi action=issue server="$PEBBLE_DIR" plugin=dns_pebble keylength=$k provider=custom dsm_desc=Twin domains=twin.example.test)"
   wait_job "$(jq -r .job <<<"$r")" >/dev/null
 done
@@ -661,7 +680,7 @@ r2="$(AACME_AUTH_CGI=/nonexistent HTTP_X_SYNO_TOKEN=tok cgi action=status)"
 check "DSM 6: wrong token or no session cookie, no access" '[ "$(jq -r .error <<<"$r")" = not_logged_in ] && [ "$(jq -r .error <<<"$r2")" = not_logged_in ]' "$r $r2"
 r="$(AACME_DSM_MAJOR=6 cgi action=status)"
 check "DSM 6 reported to the UI (RSA only)" '[ "$(jq -c .platform <<<"$r")" = "{\"dsm_major\":6,\"ecc\":false}" ] && [ "$(jq -c .platform <<<"$(cgi action=status)")" = "{\"dsm_major\":7,\"ecc\":true}" ]' "$r"
-r="$(AACME_DSM_MAJOR=6 cgi action=issue server="$PEBBLE_DIR" plugin=dns_pebble keylength=ec-256 provider=custom domains=dsm6.example.test)"
+r="$(AACME_DSM_MAJOR=6 cgi action=issue server="$PEBBLE_DIR" plugin=dns_pebble keylength=ec-384 provider=custom domains=dsm6.example.test)"
 check "DSM 6: ECDSA refused before the request (DSM 6 cannot import it)" '[ "$(jq -r .error <<<"$r")" = ecc_unsupported ]' "$r"
 curl -s "http://127.0.0.1:${MOCK_PORT}/_set?dsm6=1" >/dev/null
 r="$(cgi action=dsm_create_task "user=certbot" "pass=s3cret pass&=")"
