@@ -207,6 +207,7 @@
   "wiz.dns.options": "Dati di accesso",
   "wiz.dns.options_alt": "Dati di accesso alternativi",
   "wiz.dns.no_options": "Questo plugin non richiede dati di accesso o li legge dalla propria configurazione.",
+  "wiz.dns.otp_secret": "Con il segreto della verifica in due passaggi, Advanced ACME crea da solo i codici per i rinnovi. Il segreto è salvato accanto alla password su questo NAS: chi può leggere entrambi può accedere al tuo fornitore. Più sicuro: un utente separato presso il fornitore che possa modificare solo le voci DNS. “oathtool” è incluso in questo pacchetto.",
 
   "wiz.domains.title": "Per quali indirizzi deve valere il certificato?",
   "wiz.domains.intro": "Inserisci l'indirizzo con cui raggiungi il tuo NAS, ad esempio nas.example.com.",

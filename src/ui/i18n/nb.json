@@ -207,6 +207,7 @@
   "wiz.dns.options": "Tilgangsopplysninger",
   "wiz.dns.options_alt": "Alternative tilgangsopplysninger",
   "wiz.dns.no_options": "Denne pluginen trenger ingen tilgangsopplysninger eller leser dem fra sin egen konfigurasjon.",
+  "wiz.dns.otp_secret": "Med 2-faktorhemmeligheten lager Advanced ACME kodene for fornyelser selv. Hemmeligheten lagres ved siden av passordet på denne NAS-en, så den som kan lese begge, kan logge på hos leverandøren din. Tryggere: en egen bruker hos leverandøren som bare kan endre DNS-oppføringer. «oathtool» følger med i denne pakken.",
 
   "wiz.domains.title": "Hvilke adresser skal sertifikatet gjelde for?",
   "wiz.domains.intro": "Angi adressen du bruker for å nå NAS-en, for eksempel nas.example.com.",

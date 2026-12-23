@@ -207,6 +207,7 @@
   "wiz.dns.options": "Přístupové údaje",
   "wiz.dns.options_alt": "Alternativní přístupové údaje",
   "wiz.dns.no_options": "Tento plugin nepotřebuje přístupové údaje nebo je čte z vlastní konfigurace.",
+  "wiz.dns.otp_secret": "Pomocí tajného klíče pro dvoufázové ověření si Advanced ACME vytváří kódy pro obnovení samo. Klíč je na tomto NASu uložen vedle hesla; kdo může číst obojí, může se přihlásit u vašeho poskytovatele. Bezpečnější: samostatný uživatel u poskytovatele, který smí měnit jen záznamy DNS. „oathtool“ je součástí tohoto balíčku.",
 
   "wiz.domains.title": "Pro které adresy má certifikát platit?",
   "wiz.domains.intro": "Zadejte adresu, přes kterou se připojujete k NAS, například nas.example.com.",

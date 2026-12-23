@@ -149,10 +149,9 @@ job_register() {
   args=(--register-account --server "$server")
   echo "@@STEP register"
   [ -n "$email" ] && args+=(--accountemail "$email")
-  if [ -n "${AACME_EAB_KID:-}" ]; then
-    args+=(--eab-kid "$AACME_EAB_KID" --eab-hmac-key "$AACME_EAB_HMAC")
-  fi
-  if acme "${args[@]}"; then
+  # The environment, unlike the command line, is readable for the package user
+  # only (see share/acme-private.sh).
+  if ACME_EAB_KID="${AACME_EAB_KID:-}" ACME_EAB_HMAC_KEY="${AACME_EAB_HMAC:-}" acme "${args[@]}"; then
     echo "@@DONE"
     return 0
   fi

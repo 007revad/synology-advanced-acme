@@ -207,6 +207,7 @@
   "wiz.dns.options": "Dane dostępowe",
   "wiz.dns.options_alt": "Alternatywne dane dostępowe",
   "wiz.dns.no_options": "Ta wtyczka nie potrzebuje danych dostępowych lub odczytuje je z własnej konfiguracji.",
+  "wiz.dns.otp_secret": "Dzięki sekretowi weryfikacji dwuetapowej Advanced ACME sam tworzy kody potrzebne do odnowień. Sekret jest zapisany obok hasła na tym serwerze NAS; kto może odczytać oba, może zalogować się u Twojego dostawcy. Bezpieczniej: osobny użytkownik u dostawcy, który może zmieniać tylko wpisy DNS. „oathtool” jest zawarty w tym pakiecie.",
 
   "wiz.domains.title": "Dla jakich adresów ma być ważny certyfikat?",
   "wiz.domains.intro": "Wpisz adres, pod którym łączysz się z NAS-em, np. nas.example.com.",

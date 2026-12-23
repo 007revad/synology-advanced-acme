@@ -28,7 +28,7 @@ First as a GitHub pre-release. After about a week without bug reports it becomes
 
 | Kind | Until 0.2.0 | From 0.2.0 |
 | --- | --- | --- |
-| Regular versions | 0.1.x (currently 0.1.21) | 0.2.0 and higher |
+| Regular versions | 0.1.x (currently 0.1.22) | 0.2.0 and higher |
 | Test builds of new features | 0.1.9x | 0.1.9xx (up to 0.1.999) |
 
 Until 0.2.0, test builds are numbered above the regular versions, so package sources that offer every newer version also offer the test builds ([issue #1](https://github.com/SoulInfernoDE/synology-advanced-acme/issues/1)). From 0.2.0 on, test builds stay below the regular versions and are no longer offered as updates. To try a test build on 0.2.x, uninstall Advanced ACME **without** "Delete data" and install the test build; go back the same way. Settings and certificates are kept.

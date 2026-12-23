@@ -207,6 +207,7 @@
   "wiz.dns.options": "存取資訊",
   "wiz.dns.options_alt": "替代存取資訊",
   "wiz.dns.no_options": "此外掛程式不需要存取資訊，或會從自身設定中讀取。",
+  "wiz.dns.otp_secret": "有了雙重驗證密鑰，Advanced ACME 會自行產生更新所需的驗證碼。該密鑰與密碼一起儲存在這台 NAS 上，能同時讀取兩者的人即可登入您的供應商。更安全的做法：在供應商處使用只能修改 DNS 記錄的獨立使用者。「oathtool」已包含在本套件中。",
 
   "wiz.domains.title": "憑證要適用於哪些位址？",
   "wiz.domains.intro": "請輸入您連線到 NAS 時使用的位址，例如 nas.example.com。",

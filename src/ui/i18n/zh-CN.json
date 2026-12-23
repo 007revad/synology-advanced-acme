@@ -207,6 +207,7 @@
   "wiz.dns.options": "访问信息",
   "wiz.dns.options_alt": "备用访问信息",
   "wiz.dns.no_options": "此插件不需要访问信息，或从自身配置中读取。",
+  "wiz.dns.otp_secret": "有了双重验证密钥，Advanced ACME 会自行生成续期所需的验证码。该密钥与密码一起保存在这台 NAS 上，能同时读取两者的人即可登录您的提供商。更安全的做法：在提供商处使用只能修改 DNS 记录的单独用户。“oathtool”已包含在本套件中。",
 
   "wiz.domains.title": "证书应适用于哪些地址？",
   "wiz.domains.intro": "请输入您访问 NAS 时使用的地址，例如 nas.example.com。",

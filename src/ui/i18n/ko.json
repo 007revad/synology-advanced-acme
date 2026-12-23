@@ -207,6 +207,7 @@
   "wiz.dns.options": "접속 정보",
   "wiz.dns.options_alt": "대체 접속 정보",
   "wiz.dns.no_options": "이 플러그인은 접속 정보가 필요 없거나 자체 구성에서 읽어 옵니다.",
+  "wiz.dns.otp_secret": "2단계 인증 비밀 키가 있으면 Advanced ACME가 갱신에 필요한 코드를 직접 만듭니다. 비밀 키는 이 NAS에 비밀번호와 함께 저장되므로 둘 다 읽을 수 있는 사람은 공급자에 로그인할 수 있습니다. 더 안전한 방법은 DNS 항목만 변경할 수 있는 별도 사용자를 공급자에 만드는 것입니다. “oathtool”은 이 패키지에 포함되어 있습니다.",
 
   "wiz.domains.title": "인증서를 적용할 주소는 무엇인가요?",
   "wiz.domains.intro": "NAS에 접속할 때 사용하는 주소를 입력하세요 (예: nas.example.com).",

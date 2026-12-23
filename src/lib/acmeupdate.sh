@@ -157,6 +157,8 @@ job_acme_update() {
   mkdir -p "$new"
   cp -a "$src/acme.sh" "$src/dnsapi" "$src/deploy" "$src/notify" "$new/"
   acme_patch "$new/acme.sh"
+  acme_private "$new/acme.sh" ||
+    echo "Note: acme.sh $ver starts differently, so credentials for DNS providers show up in the process list of the NAS for a moment."
   [ -f "$src/LICENSE.md" ] && cp "$src/LICENSE.md" "$new/"
   # Our deploy hook must sit next to acme.sh's own hooks.
   cp "${ACME_BUNDLED}/deploy/advanced_acme_dsm.sh" "$new/deploy/"

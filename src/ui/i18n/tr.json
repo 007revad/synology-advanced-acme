@@ -207,6 +207,7 @@
   "wiz.dns.options": "Erişim bilgileri",
   "wiz.dns.options_alt": "Alternatif erişim bilgileri",
   "wiz.dns.no_options": "Bu eklenti erişim bilgisi gerektirmez ya da bunları kendi yapılandırmasından okur.",
+  "wiz.dns.otp_secret": "2 faktörlü doğrulama gizli anahtarıyla Advanced ACME, yenileme kodlarını kendisi oluşturur. Gizli anahtar bu NAS'ta parolanın yanında saklanır; ikisini de okuyabilen kişi sağlayıcınızda oturum açabilir. Daha güvenlisi: sağlayıcıda yalnızca DNS kayıtlarını değiştirebilen ayrı bir kullanıcı. “oathtool” bu pakete dahildir.",
 
   "wiz.domains.title": "Sertifika hangi adresler için geçerli olsun?",
   "wiz.domains.intro": "NAS'ınıza ulaşmak için kullandığınız adresi girin, örneğin nas.example.com.",

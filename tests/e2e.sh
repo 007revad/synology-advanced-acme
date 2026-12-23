@@ -158,6 +158,35 @@ out="$(conn 'PATH="'"$W"'/bin:$PATH"; DSM_NO_DEVICE=1 dsm_login certbot "s3cret 
 line"')"
 check "sign-in, calls and the IONOS key check work" 'grep -q "^in sid-certbot" <<<"$out" && grep -q def01 <<<"$out" && grep -q other.test <<<"$out"' "$out"
 check "passwords, session ids and API keys are not visible to other users" '[ -s "$W/curl.args" ] && ! grep -qE "s3cret|sid-certbot|secret456|quo|tok" "$W/curl.args"' "$(cat "$W/curl.args")"
+# acme.sh and its plugins: share/acme-private.sh takes the place of curl,
+# openssl and oathtool.
+printf '#!/bin/sh\nprintf "%%s\\n" "$*" >>%s/openssl.args\nexec %s "$@"\n' "$W" "$(command -v openssl)" >"$W/bin/openssl"
+chmod 755 "$W/bin/openssl"
+rm -f "$W/echo.port"
+python3 -I tests/echo_server.py "$W/echo.port" &
+ECHO_PID=$!
+for _ in $(seq 1 50); do [ -s "$W/echo.port" ] && break; sleep 0.1; done
+for sh in bash dash; do
+  command -v "$sh" >/dev/null || continue
+  : >"$W/curl.args"
+  : >"$W/openssl.args"
+  out="$(PATH="$W/bin:$PATH" U="http://127.0.0.1:$(cat "$W/echo.port")" LE_WORKING_DIR="$T/acme.sh" LE_CONFIG_HOME="$W/priv" \
+    AACME_TARGET="$T" "$sh" tests/private_calls.sh 2>&1)"
+  want='PUT|/p?k=urlsecret|head"er\secret|body"secret\
+line 2 ü %s
+GET|/g?k=urlsecret|head"er\secret|
+POST|/d||direct secret'
+  hm="$(printf msg | openssl dgst -sha256 -hmac secret | sed 's/.*= //')"
+  check "acme.sh ($sh): requests arrive unchanged through the pipe" '[ "$(head -n 4 <<<"$out")" = "$want" ]' "$out"
+  check "acme.sh ($sh): HMAC and 2-factor codes" '[ "$(sed -n 5p <<<"$out")" = "$hm" ] && [ "$(sed -n 6,7p <<<"$out" | paste -sd,)" = "1,refused" ]' "$out"
+  check "acme.sh ($sh): credentials not visible to other users" '[ -s "$W/curl.args" ] && [ -s "$W/openssl.args" ] && ! grep -qE "secret|736563726574" "$W/curl.args" "$W/openssl.args"' "$(cat "$W/curl.args" "$W/openssl.args")"
+done
+kill "$ECHO_PID" 2>/dev/null
+mkdir -p "$W/stub"
+printf '#!/bin/sh\nprintf "%%s\\n" "$*" "env $ACME_EAB_KID $ACME_EAB_HMAC_KEY" >%s/acme.args\n' "$W" >"$W/stub/acme.sh"
+chmod 755 "$W/stub/acme.sh"
+conn 'ACME_HOME="'"$W"'/stub"; AACME_EAB_KID=kid-1 AACME_EAB_HMAC=eabsecret job_register https://ca.test/dir ""' >/dev/null
+check "EAB credentials go to acme.sh through the environment" '! sed -n 1p "$W/acme.args" | grep -q "eab\|kid" && [ "$(sed -n 2p "$W/acme.args")" = "env kid-1 eabsecret" ]' "$(cat "$W/acme.args")"
 rm -rf "$V/acme/account.conf"
 
 r="$(cgi action=status)"

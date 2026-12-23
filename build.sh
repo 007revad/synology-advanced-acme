@@ -54,6 +54,7 @@ cp src/acme-hooks/deploy/*.sh "$T/acme.sh/deploy/"
 . src/lib/acmepatch.sh
 acme_patch "$T/acme.sh/acme.sh"
 acme_patched "$T/acme.sh/acme.sh" || echo "note: acme.sh polling patch not applied (code changed upstream)" >&2
+acme_private "$T/acme.sh/acme.sh" || { echo "error: acme.sh does not load share/acme-private.sh (code changed upstream)" >&2; exit 1; }
 python3 -I tools/gen-dnsapi.py "$T/acme.sh/dnsapi" "$T/ui/dnsapi.json" "$T/share/dnsapi.keys"
 echo "$VERSION" > "$T/VERSION"
 printf 'acme_updates=%s\n' "$([ "$ACME_UPDATES" = 0 ] && echo 0 || echo 1)" > "$T/share/build.conf"

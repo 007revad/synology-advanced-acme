@@ -1081,6 +1081,8 @@
     add(area, group(t("wiz.dns.options"), plugin.options),
       plugin.optionsAlt.length ? group(t("wiz.dns.options_alt"), plugin.optionsAlt) : null);
     if (!keys.length) add(area, notice("info", t("wiz.dns.no_options")));
+    // Secret for the codes of a 2-factor authentication (INWX, cyon, 1984 Hosting)
+    if (keys.some((k) => /(shared|otp)_secret$/i.test(k))) add(area, notice("info", t("wiz.dns.otp_secret")));
 
     add(area, aliasSection(), dnsCheckSection());
     add(area, wizNav(1, () => {

@@ -207,6 +207,7 @@
   "wiz.dns.options": "Hozzáférési adatok",
   "wiz.dns.options_alt": "Alternatív hozzáférési adatok",
   "wiz.dns.no_options": "Ennek a bővítménynek nincs szüksége hozzáférési adatokra, vagy a saját konfigurációjából olvassa be őket.",
+  "wiz.dns.otp_secret": "A kétfaktoros titokkal az Advanced ACME maga állítja elő a megújításokhoz szükséges kódokat. A titok a jelszó mellett tárolódik ezen a NAS-on; aki mindkettőt el tudja olvasni, be tud jelentkezni a szolgáltatójánál. Biztonságosabb: külön felhasználó a szolgáltatónál, aki csak DNS-bejegyzéseket módosíthat. Az „oathtool” része ennek a csomagnak.",
 
   "wiz.domains.title": "Mely címekre vonatkozzon a tanúsítvány?",
   "wiz.domains.intro": "Adja meg a címet, amelyen a NAS-t eléri, például nas.example.com.",
